@@ -1,0 +1,19 @@
+# Generated crawl and index data
+iit-crawl/
+crawl/
+segments/
+crawldb/
+linkdb/
+index/
+indexes/
+
+# Java compiled files
+*.class
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,150 @@
+import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpExchange;
+
+import org.apache.nutch.searcher.NutchBean;
+import org.apache.nutch.searcher.Query;
+import org.apache.nutch.searcher.Hits;
+import org.apache.nutch.searcher.Hit;
+import org.apache.nutch.searcher.HitDetails;
+import org.apache.nutch.searcher.Summary;
+import org.apache.nutch.util.NutchConfiguration;
+
+import java.io.*;
+import java.net.*;
+import java.nio.charset.StandardCharsets;
+
+public class SearchServer {
+
+    public static void main(String[] args) throws Exception {
+
+        HttpServer server = HttpServer.create(
+            new InetSocketAddress(8081), 0
+        );
+
+        server.createContext("/", exchange -> {
+            String query = "";
+
+            String rawQuery = exchange.getRequestURI().getRawQuery();
+
+            if (rawQuery != null && rawQuery.startsWith("q=")) {
+                query = URLDecoder.decode(
+                    rawQuery.substring(2), "UTF-8"
+                );
+            }
+
+            StringBuilder html = new StringBuilder();
+
+            html.append("<!DOCTYPE html><html><head>");
+            html.append("<meta charset='UTF-8'>");
+            html.append("<title>MySearch</title>");
+            html.append("<style>");
+            html.append("body{font-family:Arial,sans-serif;margin:50px;color:#202124}");
+            html.append("h1{color:#4285f4;font-size:42px}");
+            html.append("input{width:450px;max-width:65%;padding:12px;border:1px solid #ccc;border-radius:24px}");
+            html.append("button{padding:12px 18px;border:0;border-radius:20px;cursor:pointer}");
+            html.append(".result{margin:28px 0;max-width:700px}");
+            html.append(".url{color:#188038;font-size:14px;overflow-wrap:anywhere}");
+            html.append(".title{font-size:20px;color:#1a0dab;text-decoration:none}");
+            html.append(".snippet{font-size:14px;line-height:1.6;color:#444}");
+            html.append("</style></head><body>");
+
+            html.append("<h1>MySearch</h1>");
+            html.append("<p>Search across five IITs and NIT Silchar</p>");
+            html.append("<form method='GET' action='/'>");
+            html.append("<input name='q' placeholder='Search institute websites...' value='");
+            html.append(escapeHtml(query));
+            html.append("'> <button type='submit'>Search</button>");
+            html.append("</form>");
+
+            if (!query.trim().isEmpty()) {
+                NutchBean bean = null;
+
+                try {
+                    bean = new NutchBean(NutchConfiguration.create());
+
+                    Query parsedQuery = Query.parse(query, NutchConfiguration.create());
+                    Hits hits = bean.search(parsedQuery, 10);
+
+                    html.append("<p>Results found: ")
+                        .append(hits.getTotal())
+                        .append("</p>");
+
+                    int count = (int) Math.min(hits.getTotal(), 10);
+
+                    if (count > 0) {
+                        Hit[] found = hits.getHits(0, count);
+                        HitDetails[] details = bean.getDetails(found);
+                        Summary[] summaries = bean.getSummary(details, parsedQuery);
+
+                        for (int i = 0; i < count; i++) {
+                            String url = details[i].getValue("url");
+                            String title = details[i].getValue("title");
+
+                            if (title == null || title.isEmpty()) {
+                                title = url;
+                            }
+
+                            html.append("<div class='result'>");
+                            html.append("<div class='url'>")
+                                .append(escapeHtml(url))
+                                .append("</div>");
+                            html.append("<a class='title' href='")
+                                .append(escapeHtml(url))
+                                .append("'>")
+                                .append(escapeHtml(title))
+                                .append("</a>");
+
+                            html.append("<div class='snippet'>")
+                                .append(escapeHtml(summaries[i].toString()))
+                                .append("</div>");
+                            html.append("</div>");
+                        }
+                    }
+
+                } catch (Exception e) {
+                    html.append("<p>Search error: ")
+                        .append(escapeHtml(e.getMessage()))
+                        .append("</p>");
+                    e.printStackTrace();
+                } finally {
+                    if (bean != null) {
+                        try {
+                            bean.close();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+
+            html.append("</body></html>");
+
+            byte[] response = html.toString().getBytes(StandardCharsets.UTF_8);
+
+            exchange.getResponseHeaders().set(
+                "Content-Type", "text/html; charset=UTF-8"
+            );
+
+            exchange.sendResponseHeaders(200, response.length);
+
+            try (OutputStream output = exchange.getResponseBody()) {
+                output.write(response);
+            }
+        });
+
+        server.start();
+
+        System.out.println("MySearch is running at http://localhost:8081");
+    }
+
+    private static String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+
+        return text.replace("&", "&amp;")
+                   .replace("<", "&lt;")
+                   .replace(">", "&gt;")
+                   .replace("\"", "&quot;")
+                   .replace("'", "&#39;");
+    }
+}

@@ -1,0 +1,72 @@
+
+Recno:: 0
+URL:: http://example.com/
+
+CrawlDatum::
+Version: 5
+Status: 1 (db_unfetched)
+Fetch time: Thu Oct 08 13:23:48 UTC 2026
+Modified time: Thu Jan 01 00:00:00 UTC 1970
+Retries since fetch: 0
+Retry interval: 30.0 days
+Score: 1.0
+Signature: null
+Metadata: _ngt_:1791465831920 
+
+Content::
+Version: 2
+url: http://example.com/
+base: http://example.com/
+contentType: text/html
+metadata: Server=cloudflare CF-RAY=a475767f2f5e3984-MAA nutch.content.digest=fd99df0d4f6a7f085a21af760f70facb Connection=close Last-Modified=Sun, 04 Oct 2026 20:44:03 GMT cf-cache-status=HIT Date=Thu, 08 Oct 2026 13:23:55 GMT nutch.crawl.score=1.0 Allow=GET, HEAD nutch.segment.name=20261008132351 Content-Encoding=gzip alt-svc=h3=":443"; ma=86400 Age=4306 Content-Type=text/html; charset=utf-8 
+Content:
+<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content="width=device-width,initial-scale=1"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>
+
+ParseData::
+Version: 5
+Status: success(1,0)
+Title: Example Domain
+Outlinks: 1
+  outlink: toUrl: http://example.com/s.js anchor: 
+Content Metadata: Server=cloudflare CF-RAY=a475767f2f5e3984-MAA nutch.content.digest=fd99df0d4f6a7f085a21af760f70facb Connection=close Last-Modified=Sun, 04 Oct 2026 20:44:03 GMT cf-cache-status=HIT Date=Thu, 08 Oct 2026 13:23:55 GMT nutch.crawl.score=1.0 Allow=GET, HEAD nutch.segment.name=20261008132351 Content-Encoding=gzip alt-svc=h3=":443"; ma=86400 Age=4306 Content-Type=text/html; charset=utf-8 
+Parse Metadata: CharEncodingForConversion=UTF-8 OriginalCharEncoding=utf-8 
+
+CrawlDatum::
+Version: 5
+Status: 65 (signature)
+Fetch time: Thu Oct 08 13:23:55 UTC 2026
+Modified time: Thu Jan 01 00:00:00 UTC 1970
+Retries since fetch: 0
+Retry interval: 0.0 days
+Score: 1.0
+Signature: fd99df0d4f6a7f085a21af760f70facb
+Metadata: null
+
+CrawlDatum::
+Version: 5
+Status: 33 (fetch_success)
+Fetch time: Thu Oct 08 13:23:54 UTC 2026
+Modified time: Thu Jan 01 00:00:00 UTC 1970
+Retries since fetch: 0
+Retry interval: 30.0 days
+Score: 1.0
+Signature: fd99df0d4f6a7f085a21af760f70facb
+Metadata: _ngt_:1791465831920 _pst_:success(1), lastModified=0 
+
+ParseText::
+Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.
+
+Recno:: 1
+URL:: http://example.com/s.js
+
+CrawlDatum::
+Version: 5
+Status: 67 (linked)
+Fetch time: Thu Oct 08 13:23:55 UTC 2026
+Modified time: Thu Jan 01 00:00:00 UTC 1970
+Retries since fetch: 0
+Retry interval: 30.0 days
+Score: 1.0
+Signature: null
+Metadata: null
+
